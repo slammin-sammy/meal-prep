@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunday Cook Mode</title><meta name="description" content="Step-by-step Sunday meal prep for two with kitchen timers."><style>
+:root{color-scheme:light dark;--paper:light-dark(#fffdf8,#151917);--ink:light-dark(#202c24,#eff5ef);--sub:light-dark(#526156,#b5c4b9);--action:light-dark(#24533b,#a8d8b5);--on:light-dark(#fff,#122218);--line:light-dark(#c9d1c6,#48564c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+main{width:min(100%,48rem);margin:0 auto;padding:clamp(1.1rem,5vw,3rem)}
+h2{font:500 clamp(2.2rem,6vw,3.3rem)/1.05 Georgia,serif;letter-spacing:-.04em}
+h3{font:500 clamp(1.65rem,4vw,2.35rem)/1.16 Georgia,serif}
+.stepbody p{font-size:clamp(1.1rem,2.4vw,1.28rem);max-width:55ch}
+.text-muted,.form-label{color:var(--sub)}
+.text-small,.form-label{font-size:.9rem}
+.form-select{display:block;width:100%;min-height:46px;margin-top:.25rem;padding:.55rem .75rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;font:inherit}
+.btn{font:600 1rem/1.2 inherit;font-family:inherit;font-size:1rem;font-weight:600;min-height:46px;padding:.7rem 1.2rem;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:transparent;cursor:pointer}
+.btn-primary{color:var(--on);background:var(--action);border-color:var(--action)}
+.btn:disabled{opacity:.48;cursor:default}
+.viz-row{display:flex;gap:.7rem;flex-wrap:wrap}
+.viz-row:has([hidden]),.timers:empty{display:none!important}
+.progress{height:4px;border-radius:4px;overflow:hidden;background:var(--line)}
+.progress-bar{height:100%;background:var(--action)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+button:focus-visible,select:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+</style></head><body><main><section id="sunday-prep-cook" aria-label="Sunday meal prep for two">
+  <style>
+    #sunday-prep-cook {display:grid; gap:14px; max-width:660px; margin-inline:auto; padding:8px 2px}
+    #sunday-prep-cook h2, #sunday-prep-cook h3, #sunday-prep-cook p {margin:0}
+    #sunday-prep-cook .stepbody {display:grid; gap:10px; padding-block:8px; min-height:110px; align-content:start}
+    #sunday-prep-cook .timers {display:grid; gap:8px}
+    #sunday-prep-cook .timers div {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+    #sunday-prep-cook .clock {font-variant-numeric:tabular-nums}
+    #sunday-prep-cook [hidden] {display:none}
+    #sunday-prep-cook select {max-width:100%}
+  </style>
+  <h2>Sunday cook mode</h2>
+  <label class="form-label">Jump to a step <select class="form-select" data-item="jump"></select></label>
+  <div class="progress" role="progressbar" aria-label="Current step" aria-valuemin="1"><div class="progress-bar"></div></div>
+  <div class="stepbody" aria-live="polite" aria-atomic="true">
+    <span class="text-small text-muted" data-item="stage">Sunday prep · Setup</span>
+    <h3 data-item="title">Set out the pots</h3>
+    <p data-item="body">Set out a Dutch oven, a second pot, a skillet, a thermometer, and shallow containers. Plan for up to 2½ hours including cleanup. Cook the rice fresh each evening.</p>
+  </div>
+  <div class="viz-row"><button type="button" class="btn" data-item="timer" hidden></button></div>
+  <div class="timers" data-item="clocks"></div><span class="sr-only" aria-live="polite" data-item="notice"></span>
+  <div class="viz-row"><button type="button" class="btn" data-item="prev">Back</button><button type="button" class="btn btn-primary" data-item="next">Next step</button></div>
+  <p class="text-small text-muted">Keep this guide open for on-screen timer alerts. Use a device timer if you lock your screen.</p>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('sunday-prep-cook');
+ const get=name=>root.querySelector('[data-item="'+name+'"]');
+ // Each timer carries the action to take even when another recipe is on screen.
+ const steps=[
+ ['Setup','Set out the pots','Set out a Dutch oven, a second pot, a skillet, a thermometer, and shallow containers. Budget up to 2½ hours including cleanup. If you are eating right after prep, start the rice cooker about one cycle before dinner. Use ½ US cup dry rice for two, or your cooker’s minimum and save the extra for Monday.'],
+ ['Setup','Set aside tonight’s cod','Use two thawed cod portions tonight. Keep the other four frozen for Monday and Wednesday. Thaw each pair in the fridge ahead of dinner. Remove vacuum-packed fish from its pouch before fridge thawing.'],
+ ['Shared prep','Chop once for the week','Dice 1 yellow onion. Mince 6 garlic cloves and grate about 2 tbsp ginger. Chop the stems from 1 bunch of cilantro and reserve the leaves. Rinse and drain all 3 cans of white beans. Keep the slaw dry.'],
+ ['Turkey soup','Brown the turkey','Heat 1 tbsp oil in the Dutch oven over medium-high. Add the onion and 1 lb ground turkey. Break it up and cook until the onion softens and the turkey starts to brown, about 7–9 minutes.',8,'Check turkey browning'],
+ ['Turkey soup','Start the bean soup','Stir in 1½ tbsp tomato paste, 1 tsp cumin, 2 minced garlic cloves, and 1 tsp ginger. Cook 1 minute. Add the beans, one 32-oz carton of broth, and 2 cups water. Bring to a simmer, then add the 10-oz bag of kale in handfuls. Start the timer once simmering and move on.',18,'Check kale and beans'],
+ ['Coconut broth','Make the broth for two dishes','In the second pot, soften 2 minced garlic cloves and 1 tbsp ginger in 1 tsp oil for 1 minute. Add the second 32-oz carton of broth and the whole can of coconut milk. Bring to a gentle simmer for 5 minutes.',5,'Split the coconut broth'],
+ ['Coconut broth','Reserve the cod portion','Ladle about one-third of the coconut broth into a clean container for Sunday’s cod. Leave the rest in the pot for the meatballs. Set aside one-third of the spinach bag for the cod as well. Refrigerate the reserved broth promptly if dinner is later.'],
+ ['Meatball soup','Roll 16 small meatballs','Gently mix 1 lb ground chicken, the chopped cilantro stems, 1 minced garlic clove, 1 tsp ginger, and 2 tsp fish sauce or soy sauce. Quarter the mixture, then roll four balls from each quarter with damp hands. Wash hands and clear the raw-chicken surface.'],
+ ['Meatball soup','Simmer the meatballs','Lower the 16 meatballs into the gently simmering broth. Partially cover and simmer gently. Start checking at 10 minutes. The center of the largest meatball must reach 165°F. While they cook, finish the turkey soup.',10,'Check meatballs for 165°F'],
+ ['Turkey soup','Finish and pack three lunches for two','When the kale is tender and the turkey reaches 165°F, mash a few beans against the pot. Add the juice of ½ lemon, taste, and add the rest as needed. Divide into three shallow containers. Refrigerate Monday and Wednesday lunch. Freeze Friday lunch.'],
+ ['Meatball soup','Finish and pack two dinners for two','Once the meatballs reach 165°F, wilt the remaining two-thirds of the spinach bag in their broth. Finish with the juice of 1 lime. Pack eight meatballs and half the broth in each shallow container. Refrigerate Tuesday dinner and freeze Thursday dinner.'],
+ ['Noodle lunches','Brown the second pack of chicken','Heat 1 tbsp oil in the skillet over medium-high. Add the remaining 1 lb ground chicken. Let one side brown, then break it up. Stir in the last garlic clove and 1 tsp ginger. Cook to 165°F.',7,'Check noodle chicken for 165°F'],
+ ['Noodle lunches','Season the chicken','Lower the heat. Stir in 2 tbsp soy sauce, 2 tsp toasted sesame oil, chile flakes to taste, and 2 tbsp water. Divide the chicken and sauce in half. Refrigerate Tuesday’s half and freeze Thursday’s half. Keep ⅓ cup chopped peanuts dry for serving.'],
+ ['Noodle lunches','Set up two noodle kits','Divide 8 oz dry rice noodles into two 4-oz bundles for Tuesday and Thursday. Set aside one 9-oz slaw bag for those lunches. Cooking the noodles fresh takes only the packet time and avoids sticky, broken noodles.'],
+ ['Cod bowls','Set up the crisp-cod bowls','Reserve the second 9-oz slaw bag for Monday and Wednesday dinner. Keep it dry. Store the cilantro leaves washed and dried. For each dinner you’ll use half this bag, some cilantro, and the juice of ½ lime.'],
+ ['Pack and clean','Finish Sunday prep','Check that cooked food is refrigerated or frozen in shallow containers within 2 hours of cooking. Leave Thursday’s meatballs and noodle chicken frozen until Wednesday night. Move Friday’s turkey soup to the fridge Thursday night. Wash the pans. Continue when ready for Sunday dinner.'],
+ ['Sunday dinner','Warm the broth and poach the cod','Start ½ US cup dry rice if needed. Warm the reserved coconut broth, whisk in 1 tbsp white miso, and taste before adding more. Slide in two thawed cod portions. Keep at a gentle simmer and start checking after 5 minutes. Cook to 145°F in the thickest part.',5,'Check cod for 145°F'],
+ ['Sunday dinner','Serve the coconut-miso cod','Wilt the reserved spinach in the hot broth. Divide the rice, fish, spinach, and broth between two bowls. Finish with cilantro and a squeeze of lime. Sunday’s cook-through is complete.'],
+ ['Monday & Wednesday dinner','Air-fry two fillets','For each dinner, cook ½ US cup dry rice or reheat the rice you saved. Pat two thawed cod portions very dry, rub with 1 tsp oil, and season with salt and pepper. Air-fry at 400°F in a single layer. Check at 7 minutes and cook until the centers reach 145°F.',7,'Check air-fryer cod for 145°F'],
+ ['Monday & Wednesday dinner','Dress the slaw and serve','Toss half the cod-bowl slaw bag with ½ lime, 1 tsp oil, cilantro, and a pinch of salt. Divide between two bowls with the rice. Set the hot cod on top just before eating.'],
+ ['Tuesday & Thursday lunch','Toss two sesame noodle bowls','Cook one 4-oz noodle bundle according to the packet. Drain and rinse briefly. Reheat one two-person chicken portion to 165°F with a splash of water. Toss with the noodles and half the lunch slaw bag. Finish with half the peanuts and a squeeze of lime.'],
+ ['Tuesday & Thursday dinner','Heat the meatball soup','Start ½ US cup dry rice for two. Gently heat one container of eight meatballs and broth to 165°F. Divide over the rice and finish with cilantro.'],
+ ['Monday, Wednesday & Friday lunch','Heat the turkey soup','Warm one two-person container of turkey and bean soup on the stove to 165°F, adding a splash of water if it has thickened. Divide into two bowls.']
+ ];
+ const key='chef-sunday-2026-11-29-cook-v1';
+ let current=0, timers={};
+ try {
+   const saved=JSON.parse(localStorage.getItem(key)||'null');
+   if(saved && Number.isInteger(saved.current) && steps[saved.current]){
+     current=saved.current;
+     for(const [id,deadline] of Object.entries(saved.timers||{})){
+       if(steps[id]?.[3] && Number.isFinite(deadline))timers[id]=deadline;
+     }
+   }
+ }catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify({current,timers}));}catch{}}
+ const jump=get('jump'), start=get('timer'), next=get('next'), prev=get('prev');
+ for(const [i,s] of steps.entries()){
+   const option=document.createElement('option');
+   option.value=String(i); option.textContent=(i+1)+'. '+s[1]; jump.append(option);
+ }
+ const reported=new Set();
+ function tick(){
+   const host=get('clocks');
+   for(const [id,deadline] of Object.entries(timers)){
+     let row=host.querySelector('[data-clock="'+id+'"]');
+     if(!row){
+       row=document.createElement('div');row.dataset.clock=id;
+       const read=document.createElement('span');read.className='clock';
+       const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='btn btn-ghost';dismiss.textContent='Clear';
+       dismiss.setAttribute('aria-label','Clear timer: '+steps[id][4]);
+       dismiss.onclick=()=>{delete timers[id];reported.delete(id);row.remove();save();render();};
+       row.append(read,dismiss);host.append(row);
+     }
+     const sec=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+     row.firstChild.textContent=steps[id][4]+' · '+(sec?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'Time to check');
+     if(!sec&&!reported.has(id)){reported.add(id);get('notice').textContent=steps[id][4]+'. Timer finished.';}
+   }
+ }
+ function render(){
+   const [stage,title,body,minutes]=steps[current];
+   jump.value=String(current);
+   get('stage').textContent=stage+' · Step '+(current+1)+' of '+steps.length;
+   get('title').textContent=title;get('body').textContent=body;
+   const progress=root.querySelector('[role="progressbar"]');
+   progress.setAttribute('aria-valuemax',steps.length);progress.setAttribute('aria-valuenow',current+1);
+   root.querySelector('.progress-bar').style.width=(current+1)/steps.length*100+'%';
+   prev.disabled=current===0;next.disabled=current===steps.length-1;
+   next.textContent=current===17?'Weekday meals':current===steps.length-1?'Last step':'Next step';
+   start.hidden=!minutes;start.disabled=Object.hasOwn(timers,current);
+   start.textContent=start.disabled?'Timer started':'Start '+minutes+' min timer';tick();
+ }
+ function go(i){current=i;save();render();}
+ start.onclick=()=>{if(steps[current][3]&&!Object.hasOwn(timers,current)){timers[current]=Date.now()+steps[current][3]*60000;save();render();}};
+ jump.onchange=()=>go(Number(jump.value));
+ prev.onclick=()=>go(Math.max(0,current-1));
+ next.onclick=()=>go(Math.min(steps.length-1,current+1));
+ render();setInterval(tick,1000);
+})();
+</script>
+</main></body></html>
