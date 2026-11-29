@@ -26,6 +26,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--action);outlin
     #sunday-prep-cook .stepbody {display:grid; gap:10px; padding-block:8px; min-height:110px; align-content:start}
     #sunday-prep-cook .timers {display:grid; gap:8px}
     #sunday-prep-cook .timers div {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+    #sunday-prep-cook .prep-checks {display:grid;gap:6px}
+    #sunday-prep-cook .prep-checks:empty {display:none}
+    #sunday-prep-cook .prep-checks label {display:flex;align-items:baseline;gap:.65rem;padding:.5rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+    #sunday-prep-cook .prep-checks input {flex:none;accent-color:var(--action);width:1.1rem;height:1.1rem}
     #sunday-prep-cook .clock {font-variant-numeric:tabular-nums}
     #sunday-prep-cook [hidden] {display:none}
     #sunday-prep-cook select {max-width:100%}
@@ -34,10 +38,11 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--action);outlin
   <label class="form-label">Jump to a step <select class="form-select" data-item="jump"></select></label>
   <div class="progress" role="progressbar" aria-label="Current step" aria-valuemin="1"><div class="progress-bar"></div></div>
   <div class="stepbody" aria-live="polite" aria-atomic="true">
-    <span class="text-small text-muted" data-item="stage">Sunday prep · Setup</span>
-    <h3 data-item="title">Set out the pots</h3>
-    <p data-item="body">Set out a Dutch oven, a second pot, a skillet, a thermometer, and shallow containers. Plan for up to 2½ hours including cleanup. Cook the rice fresh each evening.</p>
+    <span class="text-small text-muted" data-item="stage">Mise en place</span>
+    <h3 data-item="title">Set up the counter</h3>
+    <p data-item="body">Allow about 25–35 minutes for setup and prep within your 2½-hour session. Start with the burners off.</p>
   </div>
+  <div class="prep-checks" data-item="checks" aria-label="Prep checklist"></div>
   <div class="viz-row"><button type="button" class="btn" data-item="timer" hidden></button></div>
   <div class="timers" data-item="clocks"></div><span class="sr-only" aria-live="polite" data-item="notice"></span>
   <div class="viz-row"><button type="button" class="btn" data-item="prev">Back</button><button type="button" class="btn btn-primary" data-item="next">Next step</button></div>
@@ -49,42 +54,204 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--action);outlin
  const get=name=>root.querySelector('[data-item="'+name+'"]');
  // Each timer carries the action to take even when another recipe is on screen.
  const steps=[
- ['Setup','Set out the pots','Set out a Dutch oven, a second pot, a skillet, a thermometer, and shallow containers. Budget up to 2½ hours including cleanup. If you are eating right after prep, start the rice cooker about one cycle before dinner. Use ½ US cup dry rice for two, or your cooker’s minimum and save the extra for Monday.'],
- ['Setup','Set aside tonight’s cod','Use two thawed cod portions tonight. Keep the other four frozen for Monday and Wednesday. Thaw each pair in the fridge ahead of dinner. Remove vacuum-packed fish from its pouch before fridge thawing.'],
- ['Shared prep','Chop once for the week','Dice 1 yellow onion. Mince 6 garlic cloves and grate about 2 tbsp ginger. Chop the stems from 1 bunch of cilantro and reserve the leaves. Rinse and drain all 3 cans of white beans. Keep the slaw dry.'],
- ['Turkey soup','Brown the turkey','Heat 1 tbsp oil in the Dutch oven over medium-high. Add the onion and 1 lb ground turkey. Break it up and cook until the onion softens and the turkey starts to brown, about 7–9 minutes.',8,'Check turkey browning'],
- ['Turkey soup','Start the bean soup','Stir in 1½ tbsp tomato paste, 1 tsp cumin, 2 minced garlic cloves, and 1 tsp ginger. Cook 1 minute. Add the beans, one 32-oz carton of broth, and 2 cups water. Bring to a simmer, then add the 10-oz bag of kale in handfuls. Start the timer once simmering and move on.',18,'Check kale and beans'],
- ['Coconut broth','Make the broth for two dishes','In the second pot, soften 2 minced garlic cloves and 1 tbsp ginger in 1 tsp oil for 1 minute. Add the second 32-oz carton of broth and the whole can of coconut milk. Bring to a gentle simmer for 5 minutes.',5,'Split the coconut broth'],
- ['Coconut broth','Reserve the cod portion','Ladle about one-third of the coconut broth into a clean container for Sunday’s cod. Leave the rest in the pot for the meatballs. Set aside one-third of the spinach bag for the cod as well. Refrigerate the reserved broth promptly if dinner is later.'],
- ['Meatball soup','Roll 16 small meatballs','Gently mix 1 lb ground chicken, the chopped cilantro stems, 1 minced garlic clove, 1 tsp ginger, and 2 tsp fish sauce or soy sauce. Quarter the mixture, then roll four balls from each quarter with damp hands. Wash hands and clear the raw-chicken surface.'],
- ['Meatball soup','Simmer the meatballs','Lower the 16 meatballs into the gently simmering broth. Partially cover and simmer gently. Start checking at 10 minutes. The center of the largest meatball must reach 165°F. While they cook, finish the turkey soup.',10,'Check meatballs for 165°F'],
- ['Turkey soup','Finish and pack three lunches for two','When the kale is tender and the turkey reaches 165°F, mash a few beans against the pot. Add the juice of ½ lemon, taste, and add the rest as needed. Divide into three shallow containers. Refrigerate Monday and Wednesday lunch. Freeze Friday lunch.'],
- ['Meatball soup','Finish and pack two dinners for two','Once the meatballs reach 165°F, wilt the remaining two-thirds of the spinach bag in their broth. Finish with the juice of 1 lime. Pack eight meatballs and half the broth in each shallow container. Refrigerate Tuesday dinner and freeze Thursday dinner.'],
- ['Noodle lunches','Brown the second pack of chicken','Heat 1 tbsp oil in the skillet over medium-high. Add the remaining 1 lb ground chicken. Let one side brown, then break it up. Stir in the last garlic clove and 1 tsp ginger. Cook to 165°F.',7,'Check noodle chicken for 165°F'],
- ['Noodle lunches','Season the chicken','Lower the heat. Stir in 2 tbsp soy sauce, 2 tsp toasted sesame oil, chile flakes to taste, and 2 tbsp water. Divide the chicken and sauce in half. Refrigerate Tuesday’s half and freeze Thursday’s half. Keep ⅓ cup chopped peanuts dry for serving.'],
- ['Noodle lunches','Set up two noodle kits','Divide 8 oz dry rice noodles into two 4-oz bundles for Tuesday and Thursday. Set aside one 9-oz slaw bag for those lunches. Cooking the noodles fresh takes only the packet time and avoids sticky, broken noodles.'],
- ['Cod bowls','Set up the crisp-cod bowls','Reserve the second 9-oz slaw bag for Monday and Wednesday dinner. Keep it dry. Store the cilantro leaves washed and dried. For each dinner you’ll use half this bag, some cilantro, and the juice of ½ lime.'],
- ['Pack and clean','Finish Sunday prep','Check that cooked food is refrigerated or frozen in shallow containers within 2 hours of cooking. Leave Thursday’s meatballs and noodle chicken frozen until Wednesday night. Move Friday’s turkey soup to the fridge Thursday night. Wash the pans. Continue when ready for Sunday dinner.'],
- ['Sunday dinner','Warm the broth and poach the cod','Start ½ US cup dry rice if needed. Warm the reserved coconut broth, whisk in 1 tbsp white miso, and taste before adding more. Slide in two thawed cod portions. Keep at a gentle simmer and start checking after 5 minutes. Cook to 145°F in the thickest part.',5,'Check cod for 145°F'],
- ['Sunday dinner','Serve the coconut-miso cod','Wilt the reserved spinach in the hot broth. Divide the rice, fish, spinach, and broth between two bowls. Finish with cilantro and a squeeze of lime. Sunday’s cook-through is complete.'],
- ['Monday & Wednesday dinner','Air-fry two fillets','For each dinner, cook ½ US cup dry rice or reheat the rice you saved. Pat two thawed cod portions very dry, rub with 1 tsp oil, and season with salt and pepper. Air-fry at 400°F in a single layer. Check at 7 minutes and cook until the centers reach 145°F.',7,'Check air-fryer cod for 145°F'],
- ['Monday & Wednesday dinner','Dress the slaw and serve','Toss half the cod-bowl slaw bag with ½ lime, 1 tsp oil, cilantro, and a pinch of salt. Divide between two bowls with the rice. Set the hot cod on top just before eating.'],
- ['Tuesday & Thursday lunch','Toss two sesame noodle bowls','Cook one 4-oz noodle bundle according to the packet. Drain and rinse briefly. Reheat one two-person chicken portion to 165°F with a splash of water. Toss with the noodles and half the lunch slaw bag. Finish with half the peanuts and a squeeze of lime.'],
- ['Tuesday & Thursday dinner','Heat the meatball soup','Start ½ US cup dry rice for two. Gently heat one container of eight meatballs and broth to 165°F. Divide over the rice and finish with cilantro.'],
- ['Monday, Wednesday & Friday lunch','Heat the turkey soup','Warm one two-person container of turkey and bean soup on the stove to 165°F, adding a splash of water if it has thickened. Divide into two bowls.']
- ];
+ [
+  "Mise en place · 1 of 6",
+  "Set up the counter",
+  "Allow about 25–35 minutes for setup and prep within your 2½-hour session. Start with the burners off."
+ ],
+ [
+  "Mise en place · 2 of 6",
+  "Pull the ingredients",
+  "Group the ingredients by the pot they’ll go into. Keep the poultry and thawed fish refrigerated until their steps."
+ ],
+ [
+  "Mise en place · 3 of 6",
+  "Do all the knife work",
+  "Prep the vegetables and herbs on the clean board before handling raw poultry."
+ ],
+ [
+  "Mise en place · 4 of 6",
+  "Measure by dish",
+  "Use small piles on a plate or little cups. Group ingredients that enter the pan together."
+ ],
+ [
+  "Mise en place · 5 of 6",
+  "Roll and chill the meatballs",
+  "Handle the raw chicken last, after all the produce is prepped."
+ ],
+ [
+  "Mise en place · 6 of 6",
+  "Make the first burner easy",
+  "The onion and soup seasonings should be beside the Dutch oven, with the drained beans, broth, water, and kale within reach."
+ ],
+ [
+  "Turkey soup",
+  "Brown the turkey",
+  "Heat 1 tbsp oil in the Dutch oven over medium-high. Add the onion and 1 lb ground turkey. Break it up and cook until the onion softens and the turkey starts to brown, about 7–9 minutes.",
+  8,
+  "Check turkey browning"
+ ],
+ [
+  "Turkey soup",
+  "Start the bean soup",
+  "Stir in 1½ tbsp tomato paste, 1 tsp cumin, 2 minced garlic cloves, and 1 tsp ginger. Cook 1 minute. Add the beans, one 32-oz carton of broth, and 2 cups water. Bring to a simmer, then add the 10-oz bag of kale in handfuls. Start the timer once simmering and move on.",
+  18,
+  "Check kale and beans"
+ ],
+ [
+  "Coconut broth",
+  "Make the broth for two dishes",
+  "In the second pot, soften 2 minced garlic cloves and 1 tbsp ginger in 1 tsp oil for 1 minute. Add the second 32-oz carton of broth and the whole can of coconut milk. Bring to a gentle simmer for 5 minutes.",
+  5,
+  "Split the coconut broth"
+ ],
+ [
+  "Coconut broth",
+  "Reserve the cod portion",
+  "Ladle about one-third of the coconut broth into a clean container for Sunday’s cod. Leave the rest in the pot for the meatballs. Set aside one-third of the spinach bag for the cod as well. Refrigerate the reserved broth promptly if dinner is later."
+ ],
+ [
+  "Meatball soup",
+  "Bring the meatballs to the stove",
+  "When the cod broth is reserved and the remaining broth is at a gentle simmer, take the tray of 16 raw meatballs from the fridge. If you started with the earlier guide and have loose chicken, use the Roll and chill the meatballs step first."
+ ],
+ [
+  "Meatball soup",
+  "Simmer the meatballs",
+  "Lower the 16 meatballs into the gently simmering broth. Partially cover and simmer gently. Start checking at 10 minutes. The center of the largest meatball must reach 165°F. While they cook, finish the turkey soup.",
+  10,
+  "Check meatballs for 165°F"
+ ],
+ [
+  "Turkey soup",
+  "Finish and pack three lunches for two",
+  "When the kale is tender and the turkey reaches 165°F, mash a few beans against the pot. Add the juice of ½ lemon, taste, and add the rest as needed. Divide into three shallow containers. Refrigerate Monday and Wednesday lunch. Freeze Friday lunch."
+ ],
+ [
+  "Meatball soup",
+  "Finish and pack two dinners for two",
+  "Once the meatballs reach 165°F, wilt the remaining two-thirds of the spinach bag in their broth. Finish with the juice of 1 lime. Pack eight meatballs and half the broth in each shallow container. Refrigerate Tuesday dinner and freeze Thursday dinner."
+ ],
+ [
+  "Noodle lunches",
+  "Brown the second pack of chicken",
+  "Heat 1 tbsp oil in the skillet over medium-high. Add the remaining 1 lb ground chicken. Let one side brown, then break it up. Stir in the last garlic clove and 1 tsp ginger. Cook to 165°F.",
+  7,
+  "Check noodle chicken for 165°F"
+ ],
+ [
+  "Noodle lunches",
+  "Season the chicken",
+  "Lower the heat and stir in the prepared sesame-soy sauce. Divide the chicken and sauce in half. Refrigerate Tuesday’s half and freeze Thursday’s half. Keep the chopped peanuts dry for serving."
+ ],
+ [
+  "Noodle lunches",
+  "Set up two noodle kits",
+  "Divide 8 oz dry rice noodles into two 4-oz bundles for Tuesday and Thursday. Set aside one 9-oz slaw bag for those lunches. Cooking the noodles fresh takes only the packet time and avoids sticky, broken noodles."
+ ],
+ [
+  "Cod bowls",
+  "Set up the crisp-cod bowls",
+  "Reserve the second 9-oz slaw bag for Monday and Wednesday dinner. Keep it dry. Store the cilantro leaves washed and dried. For each dinner you’ll use half this bag, some cilantro, and the juice of ½ lime."
+ ],
+ [
+  "Pack and clean",
+  "Finish Sunday prep",
+  "Check that cooked food is refrigerated or frozen in shallow containers within 2 hours of cooking. Leave Thursday’s meatballs and noodle chicken frozen until Wednesday night. Move Friday’s turkey soup to the fridge Thursday night. Wash the pans. Continue when ready for Sunday dinner."
+ ],
+ [
+  "Sunday dinner",
+  "Warm the broth and poach the cod",
+  "Start ½ US cup dry rice if needed. Warm the reserved coconut broth, whisk in 1 tbsp white miso, and taste before adding more. Slide in two thawed cod portions. Keep at a gentle simmer and start checking after 5 minutes. Cook to 145°F in the thickest part.",
+  5,
+  "Check cod for 145°F"
+ ],
+ [
+  "Sunday dinner",
+  "Serve the coconut-miso cod",
+  "Wilt the reserved spinach in the hot broth. Divide the rice, fish, spinach, and broth between two bowls. Finish with cilantro and a squeeze of lime. Sunday’s cook-through is complete."
+ ],
+ [
+  "Monday & Wednesday dinner",
+  "Air-fry two fillets",
+  "For each dinner, cook ½ US cup dry rice or reheat the rice you saved. Pat two thawed cod portions very dry, rub with 1 tsp oil, and season with salt and pepper. Air-fry at 400°F in a single layer. Check at 7 minutes and cook until the centers reach 145°F.",
+  7,
+  "Check air-fryer cod for 145°F"
+ ],
+ [
+  "Monday & Wednesday dinner",
+  "Dress the slaw and serve",
+  "Toss half the cod-bowl slaw bag with ½ lime, 1 tsp oil, cilantro, and a pinch of salt. Divide between two bowls with the rice. Set the hot cod on top just before eating."
+ ],
+ [
+  "Tuesday & Thursday lunch",
+  "Toss two sesame noodle bowls",
+  "Cook one 4-oz noodle bundle according to the packet. Drain and rinse briefly. Reheat one two-person chicken portion to 165°F with a splash of water. Toss with the noodles and half the lunch slaw bag. Finish with half the peanuts and a squeeze of lime."
+ ],
+ [
+  "Tuesday & Thursday dinner",
+  "Heat the meatball soup",
+  "Start ½ US cup dry rice for two. Gently heat one container of eight meatballs and broth to 165°F. Divide over the rice and finish with cilantro."
+ ],
+ [
+  "Monday, Wednesday & Friday lunch",
+  "Heat the turkey soup",
+  "Warm one two-person container of turkey and bean soup on the stove to 165°F, adding a splash of water if it has thickened. Divide into two bowls."
+ ]
+];
+ const prepLists={
+ "Set up the counter": [
+  "Put the Dutch oven, second pot with lid, and skillet on the stove. Set out a ladle, spatula, and thermometer.",
+  "Set a knife, board, grater, colander, can opener, and measuring spoons by the sink. Set out a mixing bowl and a plate for raw meatballs.",
+  "Label shallow two-person containers: turkey soup (Mon/Wed/Fri), meatball soup (Tue/Thu), sesame chicken (Tue/Thu). Set aside a clean container for Sunday’s cod broth."
+ ],
+ "Pull the ingredients": [
+  "Dutch oven: 1 onion, 3 cans white beans (15 oz each), 10 oz chopped kale, 1 carton broth (32 oz), tomato paste, cumin, and 1 lemon. Reserve 1 lb ground turkey in the fridge.",
+  "Second pot: 1 carton broth (32 oz), 1 can coconut milk, 1 bag spinach (6–8 oz), and white miso. Check that 2 cod fillets are thawing in the fridge for tonight. Remove vacuum-packed fish from its pouch before fridge thawing. Keep the other 4 frozen.",
+  "Meatball bowl and skillet: reserve a separate 1-lb pack of ground chicken for each. Set out fish sauce or soy sauce, toasted sesame oil, chile flakes, and cooking oil.",
+  "Board: garlic, ginger, 1 bunch cilantro, 3 limes, and ⅓ cup peanuts. Group the 2 slaw bags, 8 oz dry noodles, and rice for later; keep slaw chilled."
+ ],
+ "Do all the knife work": [
+  "Dice the onion. Mince 6 garlic cloves and grate 2 tbsp ginger. Keep the garlic and ginger in separate piles for the next step.",
+  "Rinse and drain the 3 cans of beans. Rinse the greens if needed. Set aside one-third of the spinach for the cod and the rest for the meatballs.",
+  "Wash and dry the cilantro. Finely chop the tender stems for the meatballs and refrigerate the leaves for serving. Chop the peanuts and keep them dry.",
+  "Halve the lemon and one lime for the soups. Leave the remaining limes whole for the week."
+ ],
+ "Measure by dish": [
+  "Turkey soup: group 2 cloves’ worth of garlic, 1 tsp ginger, 1½ tbsp tomato paste, and 1 tsp cumin. Set 2 cups water by the beans and broth.",
+  "Coconut broth: set 2 cloves’ worth of garlic and 1 tbsp ginger next to the second pot. Open the coconut milk.",
+  "Meatballs: put 1 clove’s worth of garlic, 1 tsp ginger, chopped cilantro stems, and 2 tsp fish sauce or soy sauce directly into the mixing bowl.",
+  "Noodles: reserve the last clove’s worth of garlic and 1 tsp ginger. In a cup, mix 2 tbsp soy sauce, 2 tsp sesame oil, a pinch of chile flakes, and 2 tbsp water."
+ ],
+ "Roll and chill the meatballs": [
+  "Add 1 lb ground chicken to the seasoned mixing bowl. Mix gently. Divide into quarters and roll 4 balls per quarter with damp hands.",
+  "Cover and refrigerate all 16 meatballs on the plate until the broth is ready. Keep the second chicken pack refrigerated for the skillet.",
+  "Wash your hands and clean the bowl, board, utensils, and counter that touched raw chicken."
+ ],
+ "Make the first burner easy": [
+  "Leave the clean cod-broth container and ladle beside the second pot so you can reserve broth before the meatballs go in.",
+  "If dinner follows prep, time the rice cooker to finish at dinner. Use ½ US cup dry rice for two, or your cooker’s minimum and save the extra for Monday.",
+  "Take the 1 lb ground turkey from the fridge. The next step turns on the first burner."
+ ]
+};
  const key='chef-sunday-2026-11-29-cook-v1';
- let current=0, timers={};
+ let current=0, timers={}, checked={};
  try {
    const saved=JSON.parse(localStorage.getItem(key)||'null');
+   if(saved && !saved.miseVersion){
+     const move = i => i < 3 ? 0 : Number(i)+3;
+     saved.current=move(saved.current);
+     saved.timers=Object.fromEntries(Object.entries(saved.timers||{}).map(([id,t])=>[move(id),t]));
+   }
    if(saved && Number.isInteger(saved.current) && steps[saved.current]){
      current=saved.current;
+     checked=saved.checked||{};
      for(const [id,deadline] of Object.entries(saved.timers||{})){
        if(steps[id]?.[3] && Number.isFinite(deadline))timers[id]=deadline;
      }
    }
  }catch{}
- function save(){try{localStorage.setItem(key,JSON.stringify({current,timers}));}catch{}}
+ function save(){try{localStorage.setItem(key,JSON.stringify({miseVersion:1,current,timers,checked}));}catch{}}
  const jump=get('jump'), start=get('timer'), next=get('next'), prev=get('prev');
  for(const [i,s] of steps.entries()){
    const option=document.createElement('option');
@@ -113,11 +280,21 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--action);outlin
    jump.value=String(current);
    get('stage').textContent=stage+' · Step '+(current+1)+' of '+steps.length;
    get('title').textContent=title;get('body').textContent=body;
+   const list=get('checks');
+   list.replaceChildren();
+   for(const [i,instruction] of (prepLists[title]||[]).entries()){
+     const label=document.createElement('label'), box=document.createElement('input');
+     box.type='checkbox';
+     const id=title+'-'+i;
+     box.checked=!!checked[id];
+     box.onchange=()=>{checked[id]=box.checked;save();};
+     label.append(box,document.createTextNode(instruction));list.append(label);
+   }
    const progress=root.querySelector('[role="progressbar"]');
    progress.setAttribute('aria-valuemax',steps.length);progress.setAttribute('aria-valuenow',current+1);
    root.querySelector('.progress-bar').style.width=(current+1)/steps.length*100+'%';
    prev.disabled=current===0;next.disabled=current===steps.length-1;
-   next.textContent=current===17?'Weekday meals':current===steps.length-1?'Last step':'Next step';
+   next.textContent=title==='Serve the coconut-miso cod'?'Weekday meals':current===steps.length-1?'Last step':'Next step';
    start.hidden=!minutes;start.disabled=Object.hasOwn(timers,current);
    start.textContent=start.disabled?'Timer started':'Start '+minutes+' min timer';tick();
  }
